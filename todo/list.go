@@ -74,7 +74,7 @@ func (l *List) CompleteTask(title string) (Task, error) {
 
 	task, ok := l.tasks[title]
 	if !ok {
-		return Task{},ErrTaskNotFound
+		return Task{}, ErrTaskNotFound
 	}
 
 	task.Complete()

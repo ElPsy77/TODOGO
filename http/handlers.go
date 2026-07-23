@@ -197,7 +197,7 @@ func (h *HTTPHandlers) HandleCompleteTask(w http.ResponseWriter, r *http.Request
 
 	var (
 		changedTask todo.Task
-		err 		error
+		err         error
 	)
 
 	if completeDTO.Complete {
@@ -222,7 +222,7 @@ func (h *HTTPHandlers) HandleCompleteTask(w http.ResponseWriter, r *http.Request
 	if err != nil {
 		panic(err)
 	}
-	
+
 	if _, err := w.Write(b); err != nil {
 		fmt.Println("failed to write http response:", err)
 		return
