@@ -64,14 +64,14 @@ type List struct {
 
 Методы:
 
-| Метод | Что делает |
-|---|---|
-| `NewList() *List` | конструктор, создаёт пустое хранилище |
-| `AddTask(task Task) error` | добавляет задачу; ошибка `ErrTaskAlreadyExist`, если `Title` уже занят |
-| `ListTask() map[string]Task` | возвращает **копию** всех задач |
-| `ListNotCompletedTast() map[string]Task` | возвращает только невыполненные задачи (имя с опечаткой: `Tast` вместо `Task`) |
-| `CompleteTask(title string) error` | помечает задачу выполненной по названию; ошибка `ErrTaskNotFound`, если такой задачи нет |
-| `DeleteTask(title string) error` | удаляет задачу по названию; ошибка `ErrTaskNotFound`, если такой задачи нет |
+| Метод                                    | Что делает                                                                               |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `NewList() *List`                        | конструктор, создаёт пустое хранилище                                                    |
+| `AddTask(task Task) error`               | добавляет задачу; ошибка `ErrTaskAlreadyExist`, если `Title` уже занят                   |
+| `ListTask() map[string]Task`             | возвращает **копию** всех задач                                                          |
+| `ListNotCompletedTaskj,() map[string]Task` | возвращает только невыполненные задачи (имя с опечаткой: `Tast` вместо `Task`)           |
+| `CompleteTask(title string) error`       | помечает задачу выполненной по названию; ошибка `ErrTaskNotFound`, если такой задачи нет |
+| `DeleteTask(title string) error`         | удаляет задачу по названию; ошибка `ErrTaskNotFound`, если такой задачи нет              |
 
 Важный момент для понимания Go: `ListTask()` не отдаёт наружу внутреннюю map напрямую, а копирует её в `tmp` и возвращает копию. Это защищает `List` от того, что кто-то снаружи изменит задачи в обход методов `List` (напрямую через map). Если бы метод отдавал `l.tasks` как есть, любой вызывающий код мог бы менять задачи мимо `AddTask`/`DeleteTask`, и `List` потерял бы контроль над своими данными.
 
@@ -100,14 +100,14 @@ type HTTPServer struct {
 
 Заявленные маршруты:
 
-| Метод | Путь | Обработчик | Назначение |
-|---|---|---|---|
-| POST | `/tasks` | `HandleCreateTask` | создать задачу |
-| GET | `/tasks/{title}` | `HandleGetTask` | получить одну задачу по названию |
-| GET | `/tasks` | `HandleGetAllTasks` | получить все задачи |
-| GET | `/tasks?completed=true` | `HandleGetAllUncompletedTasks` | получить невыполненные задачи |
-| PATCH | `/tasks/{title}` | `HandleCompleteTask` | отметить задачу выполненной |
-| DELETE | `/tasks/{title}` | `HandleDeleteTask` | удалить задачу |
+| Метод  | Путь                    | Обработчик                     | Назначение                       |
+| ------ | ----------------------- | ------------------------------ | -------------------------------- |
+| POST   | `/tasks`                | `HandleCreateTask`             | создать задачу                   |
+| GET    | `/tasks/{title}`        | `HandleGetTask`                | получить одну задачу по названию |
+| GET    | `/tasks`                | `HandleGetAllTasks`            | получить все задачи              |
+| GET    | `/tasks?completed=true` | `HandleGetAllUncompletedTasks` | получить невыполненные задачи    |
+| PATCH  | `/tasks/{title}`        | `HandleCompleteTask`           | отметить задачу выполненной      |
+| DELETE | `/tasks/{title}`        | `HandleDeleteTask`             | удалить задачу                   |
 
 **Важный нюанс (баг), на который стоит обратить внимание при доработке:** маршрут `GET /tasks` (без условия по query) зарегистрирован раньше маршрута `GET /tasks` с условием `Queries("completed", "true")`. `gorilla/mux` проверяет маршруты в порядке регистрации и использует первый подходящий. Поскольку `/tasks` без query совпадает с любым GET-запросом на `/tasks`, включая `/tasks?completed=true`, второй маршрут (`HandleGetAllUncompletedTasks`) **никогда не будет вызван** — до него просто не дойдёт очередь. Чтобы это заработало, маршрут с `Queries(...)` нужно зарегистрировать раньше общего `/tasks`.
 
